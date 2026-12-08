@@ -1,6 +1,7 @@
 """Task Graph DAG — dependencies, topo sort, critical path (ULTRA §7)."""
+
 from dataclasses import dataclass, field
-from typing import List, Dict
+
 
 @dataclass
 class TaskNode:
@@ -8,30 +9,36 @@ class TaskNode:
     title: str
     objective: str = ""
     status: str = "PENDING"  # PENDING|READY|RUNNING|BLOCKED|VERIFYING|DONE|FAILED
-    dependencies: List[str] = field(default_factory=list)
+    dependencies: list[str] = field(default_factory=list)
     agent: str = "commander"
-    tools: List[str] = field(default_factory=list)
+    tools: list[str] = field(default_factory=list)
     estimate_minutes: int = 5
     risk: str = "LOW"
-    verification: Dict = field(default_factory=dict)
+    verification: dict = field(default_factory=dict)
     retries: int = 0
 
+
 class TaskGraph:
-    def __init__(self, nodes: List[TaskNode]):
+    def __init__(self, nodes: list[TaskNode]):
         self.nodes = {n.id: n for n in nodes}
 
-    def ready(self) -> List[TaskNode]:
+    def ready(self) -> list[TaskNode]:
         """Nodes whose dependencies are DONE."""
         done = {nid for nid, n in self.nodes.items() if n.status == "DONE"}
-        return [n for n in self.nodes.values() if n.status == "PENDING" and set(n.dependencies).issubset(done)]
+        return [
+            n
+            for n in self.nodes.values()
+            if n.status == "PENDING" and set(n.dependencies).issubset(done)
+        ]
 
-    def topo_sort(self) -> List[TaskNode]:
+    def topo_sort(self) -> list[TaskNode]:
         """Kahn's algorithm."""
         indeg = {nid: len(n.dependencies) for nid, n in self.nodes.items()}
         adj = {nid: [] for nid in self.nodes}
         for n in self.nodes.values():
             for d in n.dependencies:
-                if d in adj: adj[d].append(n.id)
+                if d in adj:
+                    adj[d].append(n.id)
         q = [nid for nid, d in indeg.items() if d == 0]
         order = []
         while q:
@@ -39,12 +46,13 @@ class TaskGraph:
             order.append(self.nodes[nid])
             for nb in adj[nid]:
                 indeg[nb] -= 1
-                if indeg[nb] == 0: q.append(nb)
+                if indeg[nb] == 0:
+                    q.append(nb)
         if len(order) != len(self.nodes):
             raise ValueError("Cycle detected in task graph")
         return order
 
-    def critical_path(self) -> List[TaskNode]:
+    def critical_path(self) -> list[TaskNode]:
         order = self.topo_sort()
         dist = {n.id: n.estimate_minutes for n in order}
         prev = {n.id: None for n in order}

@@ -1,10 +1,24 @@
 """Orchestrator — state machine THINKING→PLANNING→EXECUTING→VERIFYING→LEARNING (ULTRA §83, §27)."""
-from .task_graph import TaskGraph, TaskNode
-from .bus import EventBus
-from nexus.security.permissions import PermissionManager
-import uuid, time
 
-STATES = ["IDLE","THINKING","PLANNING","EXECUTING","OBSERVING","VERIFYING","LEARNING","COMPLETE","ERROR"]
+import time
+
+from nexus.security.permissions import PermissionManager
+
+from .bus import EventBus
+from .task_graph import TaskGraph, TaskNode
+
+STATES = [
+    "IDLE",
+    "THINKING",
+    "PLANNING",
+    "EXECUTING",
+    "OBSERVING",
+    "VERIFYING",
+    "LEARNING",
+    "COMPLETE",
+    "ERROR",
+]
+
 
 class Orchestrator:
     def __init__(self, mode: str = "assistant", bus: EventBus | None = None):
@@ -23,13 +37,48 @@ class Orchestrator:
         # Minimal heuristic planner — replace with LLM planner in production
         if "website" in user_input.lower() or "vite" in user_input.lower():
             nodes = [
-                TaskNode(id="research", title="Research stack", objective="Choose stack", agent="researcher", tools=["knowledge.search"]),
-                TaskNode(id="design", title="Design", objective="Wireframe + schema", agent="architect", dependencies=["research"]),
-                TaskNode(id="code", title="Code", objective="Implement", agent="coder", dependencies=["design"], tools=["filesystem.write","terminal.exec"]),
-                TaskNode(id="test", title="Test & Verify", objective="Build passes", agent="tester", dependencies=["code"], tools=["terminal.exec"], verification={"method":"build","command":"npm run build"}),
+                TaskNode(
+                    id="research",
+                    title="Research stack",
+                    objective="Choose stack",
+                    agent="researcher",
+                    tools=["knowledge.search"],
+                ),
+                TaskNode(
+                    id="design",
+                    title="Design",
+                    objective="Wireframe + schema",
+                    agent="architect",
+                    dependencies=["research"],
+                ),
+                TaskNode(
+                    id="code",
+                    title="Code",
+                    objective="Implement",
+                    agent="coder",
+                    dependencies=["design"],
+                    tools=["filesystem.write", "terminal.exec"],
+                ),
+                TaskNode(
+                    id="test",
+                    title="Test & Verify",
+                    objective="Build passes",
+                    agent="tester",
+                    dependencies=["code"],
+                    tools=["terminal.exec"],
+                    verification={"method": "build", "command": "npm run build"},
+                ),
             ]
         else:
-            nodes = [TaskNode(id="t1", title=user_input[:40], objective=user_input, agent="commander", tools=["filesystem.read"])]
+            nodes = [
+                TaskNode(
+                    id="t1",
+                    title=user_input[:40],
+                    objective=user_input,
+                    agent="commander",
+                    tools=["filesystem.read"],
+                )
+            ]
         g = TaskGraph(nodes)
         self.bus.emit("PLAN_CREATED", {"nodes": g.to_dict()})
         return g
@@ -88,5 +137,6 @@ class Orchestrator:
     def run_with_retry(self, user_input: str, budget: int = 3):
         for attempt in range(budget):
             res = self.run(user_input)
-            if res["status"] == "COMPLETE": return res
+            if res["status"] == "COMPLETE":
+                return res
         return res
