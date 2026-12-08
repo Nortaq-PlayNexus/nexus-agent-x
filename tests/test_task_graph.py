@@ -20,7 +20,7 @@ def test_cycle_detection():
     g = TaskGraph(nodes)
     try:
         g.topo_sort()
-        assert False, "should raise"
+        raise AssertionError("should raise")
     except ValueError as e:
         assert "Cycle" in str(e)
 
