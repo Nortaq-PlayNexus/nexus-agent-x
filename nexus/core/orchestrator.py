@@ -135,7 +135,7 @@ class Orchestrator:
         return {"status": "COMPLETE", "nodes": graph.to_dict()}
 
     def run_with_retry(self, user_input: str, budget: int = 3):
-        for attempt in range(budget):
+        for _attempt in range(budget):
             res = self.run(user_input)
             if res["status"] == "COMPLETE":
                 return res
