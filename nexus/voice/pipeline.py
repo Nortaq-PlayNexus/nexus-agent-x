@@ -1,5 +1,6 @@
 """Voice pipeline — mic → STT → NEXUS → TTS → speaker (all local)."""
 
+
 class VoicePipeline:
     def transcribe(self, audio_path: str) -> str:
         # stub: whisper.cpp

@@ -1,3 +1,4 @@
-from .permissions import PermissionManager
 from .audit import AuditLog
-__all__ = ["PermissionManager","AuditLog"]
+from .permissions import PermissionManager
+
+__all__ = ["PermissionManager", "AuditLog"]

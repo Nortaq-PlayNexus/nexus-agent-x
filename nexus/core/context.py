@@ -1,5 +1,7 @@
 """Context Engine — assembles SYSTEM+USER+TASK+MEMORY+DOCS+TOOLS+STATE within token budget (ULTRA §46)."""
+
 from dataclasses import dataclass
+
 
 @dataclass
 class Context:
@@ -24,11 +26,13 @@ class Context:
         text = "\n\n".join(parts)
         # naive compression stub — real uses summarizer model
         if len(text) > budget_tokens * 4:  # ~4 chars/token
-            text = text[:budget_tokens*4] + "\n...[truncated, summarized]"
+            text = text[: budget_tokens * 4] + "\n...[truncated, summarized]"
         return text
+
 
 def compress_context(long_text: str, keep_tokens: int = 2000) -> str:
     """Summarizer stub — in prod call small fast model to keep facts/decisions/state."""
-    if len(long_text) <= keep_tokens*4: return long_text
+    if len(long_text) <= keep_tokens * 4:
+        return long_text
     # keep head + tail
-    return long_text[:keep_tokens*2] + "\n[compressed]\n" + long_text[-keep_tokens*2:]
+    return long_text[: keep_tokens * 2] + "\n[compressed]\n" + long_text[-keep_tokens * 2 :]
